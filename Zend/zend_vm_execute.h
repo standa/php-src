@@ -4288,6 +4288,14 @@ static ZEND_VM_HOT ZEND_OPCODE_HANDLER_RET ZEND_OPCODE_HANDLER_FUNC_CCONV ZEND_R
 		ZEND_VM_DISPATCH_TO_HELPER(zend_verify_recv_arg_type_helper_SPEC(ZEND_OPCODE_HANDLER_ARGS_PASSTHRU_EX param));
 	}
 
+	if (UNEXPECTED((opline->op2.num & _ZEND_TYPE_LIST_TYPE_BIT)
+			&& Z_TYPE_P(param) == IS_ARRAY
+			&& !zend_array_is_list(Z_ARRVAL_P(param)))) {
+		SAVE_OPLINE();
+		zend_verify_list_arg_error(EX(func), arg_num);
+		HANDLE_EXCEPTION();
+	}
+
 	ZEND_VM_NEXT_OPCODE();
 }
 
@@ -11167,6 +11175,13 @@ static ZEND_VM_COLD ZEND_OPCODE_HANDLER_RET ZEND_OPCODE_HANDLER_FUNC_CCONV ZEND_
 		}
 
 		if (EXPECTED(ZEND_TYPE_CONTAINS_CODE(ret_info->type, Z_TYPE_P(retval_ptr)))) {
+			if (UNEXPECTED(ZEND_TYPE_IS_LIST_TYPE(ret_info->type)
+					&& Z_TYPE_P(retval_ptr) == IS_ARRAY
+					&& !zend_array_is_list(Z_ARRVAL_P(retval_ptr)))) {
+				SAVE_OPLINE();
+				zend_verify_list_return_error(EX(func));
+				HANDLE_EXCEPTION();
+			}
 			ZEND_VM_NEXT_OPCODE();
 		}
 
@@ -21474,6 +21489,13 @@ static ZEND_OPCODE_HANDLER_RET ZEND_OPCODE_HANDLER_FUNC_CCONV ZEND_VERIFY_RETURN
 		}
 
 		if (EXPECTED(ZEND_TYPE_CONTAINS_CODE(ret_info->type, Z_TYPE_P(retval_ptr)))) {
+			if (UNEXPECTED(ZEND_TYPE_IS_LIST_TYPE(ret_info->type)
+					&& Z_TYPE_P(retval_ptr) == IS_ARRAY
+					&& !zend_array_is_list(Z_ARRVAL_P(retval_ptr)))) {
+				SAVE_OPLINE();
+				zend_verify_list_return_error(EX(func));
+				HANDLE_EXCEPTION();
+			}
 			ZEND_VM_NEXT_OPCODE();
 		}
 
@@ -29517,6 +29539,13 @@ static ZEND_OPCODE_HANDLER_RET ZEND_OPCODE_HANDLER_FUNC_CCONV ZEND_VERIFY_RETURN
 		}
 
 		if (EXPECTED(ZEND_TYPE_CONTAINS_CODE(ret_info->type, Z_TYPE_P(retval_ptr)))) {
+			if (UNEXPECTED(ZEND_TYPE_IS_LIST_TYPE(ret_info->type)
+					&& Z_TYPE_P(retval_ptr) == IS_ARRAY
+					&& !zend_array_is_list(Z_ARRVAL_P(retval_ptr)))) {
+				SAVE_OPLINE();
+				zend_verify_list_return_error(EX(func));
+				HANDLE_EXCEPTION();
+			}
 			ZEND_VM_NEXT_OPCODE();
 		}
 
@@ -36904,6 +36933,13 @@ static ZEND_OPCODE_HANDLER_RET ZEND_OPCODE_HANDLER_FUNC_CCONV ZEND_VERIFY_RETURN
 		}
 
 		if (EXPECTED(ZEND_TYPE_CONTAINS_CODE(ret_info->type, Z_TYPE_P(retval_ptr)))) {
+			if (UNEXPECTED(ZEND_TYPE_IS_LIST_TYPE(ret_info->type)
+					&& Z_TYPE_P(retval_ptr) == IS_ARRAY
+					&& !zend_array_is_list(Z_ARRVAL_P(retval_ptr)))) {
+				SAVE_OPLINE();
+				zend_verify_list_return_error(EX(func));
+				HANDLE_EXCEPTION();
+			}
 			ZEND_VM_NEXT_OPCODE();
 		}
 
@@ -49113,6 +49149,13 @@ static ZEND_OPCODE_HANDLER_RET ZEND_OPCODE_HANDLER_FUNC_CCONV ZEND_VERIFY_RETURN
 		}
 
 		if (EXPECTED(ZEND_TYPE_CONTAINS_CODE(ret_info->type, Z_TYPE_P(retval_ptr)))) {
+			if (UNEXPECTED(ZEND_TYPE_IS_LIST_TYPE(ret_info->type)
+					&& Z_TYPE_P(retval_ptr) == IS_ARRAY
+					&& !zend_array_is_list(Z_ARRVAL_P(retval_ptr)))) {
+				SAVE_OPLINE();
+				zend_verify_list_return_error(EX(func));
+				HANDLE_EXCEPTION();
+			}
 			ZEND_VM_NEXT_OPCODE();
 		}
 
@@ -56892,6 +56935,14 @@ static ZEND_VM_HOT ZEND_OPCODE_HANDLER_RET ZEND_OPCODE_HANDLER_CCONV ZEND_RECV_S
 		ZEND_VM_DISPATCH_TO_HELPER(zend_verify_recv_arg_type_helper_SPEC_TAILCALL(ZEND_OPCODE_HANDLER_ARGS_PASSTHRU_EX param));
 	}
 
+	if (UNEXPECTED((opline->op2.num & _ZEND_TYPE_LIST_TYPE_BIT)
+			&& Z_TYPE_P(param) == IS_ARRAY
+			&& !zend_array_is_list(Z_ARRVAL_P(param)))) {
+		SAVE_OPLINE();
+		zend_verify_list_arg_error(EX(func), arg_num);
+		HANDLE_EXCEPTION();
+	}
+
 	ZEND_VM_NEXT_OPCODE();
 }
 
@@ -63669,6 +63720,13 @@ static ZEND_VM_COLD ZEND_OPCODE_HANDLER_RET ZEND_OPCODE_HANDLER_CCONV ZEND_VERIF
 		}
 
 		if (EXPECTED(ZEND_TYPE_CONTAINS_CODE(ret_info->type, Z_TYPE_P(retval_ptr)))) {
+			if (UNEXPECTED(ZEND_TYPE_IS_LIST_TYPE(ret_info->type)
+					&& Z_TYPE_P(retval_ptr) == IS_ARRAY
+					&& !zend_array_is_list(Z_ARRVAL_P(retval_ptr)))) {
+				SAVE_OPLINE();
+				zend_verify_list_return_error(EX(func));
+				HANDLE_EXCEPTION();
+			}
 			ZEND_VM_NEXT_OPCODE();
 		}
 
@@ -73876,6 +73934,13 @@ static ZEND_OPCODE_HANDLER_RET ZEND_OPCODE_HANDLER_CCONV ZEND_VERIFY_RETURN_TYPE
 		}
 
 		if (EXPECTED(ZEND_TYPE_CONTAINS_CODE(ret_info->type, Z_TYPE_P(retval_ptr)))) {
+			if (UNEXPECTED(ZEND_TYPE_IS_LIST_TYPE(ret_info->type)
+					&& Z_TYPE_P(retval_ptr) == IS_ARRAY
+					&& !zend_array_is_list(Z_ARRVAL_P(retval_ptr)))) {
+				SAVE_OPLINE();
+				zend_verify_list_return_error(EX(func));
+				HANDLE_EXCEPTION();
+			}
 			ZEND_VM_NEXT_OPCODE();
 		}
 
@@ -81919,6 +81984,13 @@ static ZEND_OPCODE_HANDLER_RET ZEND_OPCODE_HANDLER_CCONV ZEND_VERIFY_RETURN_TYPE
 		}
 
 		if (EXPECTED(ZEND_TYPE_CONTAINS_CODE(ret_info->type, Z_TYPE_P(retval_ptr)))) {
+			if (UNEXPECTED(ZEND_TYPE_IS_LIST_TYPE(ret_info->type)
+					&& Z_TYPE_P(retval_ptr) == IS_ARRAY
+					&& !zend_array_is_list(Z_ARRVAL_P(retval_ptr)))) {
+				SAVE_OPLINE();
+				zend_verify_list_return_error(EX(func));
+				HANDLE_EXCEPTION();
+			}
 			ZEND_VM_NEXT_OPCODE();
 		}
 
@@ -89306,6 +89378,13 @@ static ZEND_OPCODE_HANDLER_RET ZEND_OPCODE_HANDLER_CCONV ZEND_VERIFY_RETURN_TYPE
 		}
 
 		if (EXPECTED(ZEND_TYPE_CONTAINS_CODE(ret_info->type, Z_TYPE_P(retval_ptr)))) {
+			if (UNEXPECTED(ZEND_TYPE_IS_LIST_TYPE(ret_info->type)
+					&& Z_TYPE_P(retval_ptr) == IS_ARRAY
+					&& !zend_array_is_list(Z_ARRVAL_P(retval_ptr)))) {
+				SAVE_OPLINE();
+				zend_verify_list_return_error(EX(func));
+				HANDLE_EXCEPTION();
+			}
 			ZEND_VM_NEXT_OPCODE();
 		}
 
@@ -101413,6 +101492,13 @@ static ZEND_OPCODE_HANDLER_RET ZEND_OPCODE_HANDLER_CCONV ZEND_VERIFY_RETURN_TYPE
 		}
 
 		if (EXPECTED(ZEND_TYPE_CONTAINS_CODE(ret_info->type, Z_TYPE_P(retval_ptr)))) {
+			if (UNEXPECTED(ZEND_TYPE_IS_LIST_TYPE(ret_info->type)
+					&& Z_TYPE_P(retval_ptr) == IS_ARRAY
+					&& !zend_array_is_list(Z_ARRVAL_P(retval_ptr)))) {
+				SAVE_OPLINE();
+				zend_verify_list_return_error(EX(func));
+				HANDLE_EXCEPTION();
+			}
 			ZEND_VM_NEXT_OPCODE();
 		}
 

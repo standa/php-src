@@ -107,6 +107,10 @@ ZEND_API ZEND_COLD void zend_verify_return_error(
 		const zend_function *zf, const zval *value);
 ZEND_API ZEND_COLD void zend_verify_never_error(
 		const zend_function *zf);
+ZEND_COLD void zend_verify_list_return_error(
+		const zend_function *zf);
+ZEND_COLD void zend_verify_list_arg_error(
+		const zend_function *zf, uint32_t arg_num);
 ZEND_API bool zend_verify_ref_array_assignable(zend_reference *ref);
 ZEND_API bool zend_check_user_type_slow(
 		const zend_type *type, zval *arg, const zend_reference *ref, bool is_return_type);

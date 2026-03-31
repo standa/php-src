@@ -4481,6 +4481,13 @@ ZEND_VM_COLD_CONST_HANDLER(124, ZEND_VERIFY_RETURN_TYPE, CONST|TMP|VAR|UNUSED|CV
 		}
 
 		if (EXPECTED(ZEND_TYPE_CONTAINS_CODE(ret_info->type, Z_TYPE_P(retval_ptr)))) {
+			if (UNEXPECTED(ZEND_TYPE_IS_LIST_TYPE(ret_info->type)
+					&& Z_TYPE_P(retval_ptr) == IS_ARRAY
+					&& !zend_array_is_list(Z_ARRVAL_P(retval_ptr)))) {
+				SAVE_OPLINE();
+				zend_verify_list_return_error(EX(func));
+				HANDLE_EXCEPTION();
+			}
 			ZEND_VM_NEXT_OPCODE();
 		}
 
@@ -5726,6 +5733,14 @@ ZEND_VM_HOT_HANDLER(63, ZEND_RECV, NUM, UNUSED)
 
 	if (UNEXPECTED(!(opline->op2.num & (1u << Z_TYPE_P(param))))) {
 		ZEND_VM_DISPATCH_TO_HELPER(zend_verify_recv_arg_type_helper, op_1, param);
+	}
+
+	if (UNEXPECTED((opline->op2.num & _ZEND_TYPE_LIST_TYPE_BIT)
+			&& Z_TYPE_P(param) == IS_ARRAY
+			&& !zend_array_is_list(Z_ARRVAL_P(param)))) {
+		SAVE_OPLINE();
+		zend_verify_list_arg_error(EX(func), arg_num);
+		HANDLE_EXCEPTION();
 	}
 
 	ZEND_VM_NEXT_OPCODE();

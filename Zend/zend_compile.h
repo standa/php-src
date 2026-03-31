@@ -1064,6 +1064,7 @@ ZEND_API zend_string *zend_type_to_string(zend_type type);
 #define ZEND_CONST_EXPR_NEW_FETCH_TYPE_SHIFT 2
 
 #define ZEND_TYPE_NULLABLE (1<<8)
+#define ZEND_TYPE_LIST_HINT (1<<9)
 
 #define ZEND_ARRAY_SYNTAX_LIST 1  /* list() */
 #define ZEND_ARRAY_SYNTAX_LONG 2  /* array() */

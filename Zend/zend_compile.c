@@ -1494,7 +1494,11 @@ zend_string *zend_type_to_string_resolved(const zend_type type, const zend_class
 		str = add_type_string(str, ZSTR_KNOWN(ZEND_STR_OBJECT), /* is_intersection */ false);
 	}
 	if (type_mask & MAY_BE_ARRAY) {
-		str = add_type_string(str, ZSTR_KNOWN(ZEND_STR_ARRAY), /* is_intersection */ false);
+		if (ZEND_TYPE_IS_LIST_TYPE(type)) {
+			str = add_type_string(str, ZSTR_KNOWN(ZEND_STR_LIST_LOWERCASE), /* is_intersection */ false);
+		} else {
+			str = add_type_string(str, ZSTR_KNOWN(ZEND_STR_ARRAY), /* is_intersection */ false);
+		}
 	}
 	if (type_mask & MAY_BE_STRING) {
 		str = add_type_string(str, ZSTR_KNOWN(ZEND_STR_STRING), /* is_intersection */ false);
@@ -2690,7 +2694,8 @@ static void zend_emit_return_type_check(
 			return;
 		}
 
-		if (expr && expr->op_type == IS_CONST && ZEND_TYPE_CONTAINS_CODE(type, Z_TYPE(expr->u.constant))) {
+		if (expr && expr->op_type == IS_CONST && ZEND_TYPE_CONTAINS_CODE(type, Z_TYPE(expr->u.constant))
+				&& !ZEND_TYPE_IS_LIST_TYPE(type)) {
 			/* we don't need run-time check */
 			return;
 		}
@@ -7364,6 +7369,11 @@ static zend_type zend_compile_single_typename(zend_ast *ast)
 {
 	ZEND_ASSERT(!(ast->attr & ZEND_TYPE_NULLABLE));
 	if (ast->kind == ZEND_AST_TYPE) {
+		if (ast->attr & ZEND_TYPE_LIST_HINT) {
+			/* "list" type - alias for array with runtime list validation */
+			return (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_ARRAY | _ZEND_TYPE_LIST_TYPE_BIT);
+		}
+
 		if (ast->attr == IS_STATIC && !CG(active_class_entry) && zend_is_scope_known()) {
 			zend_error_noreturn(E_COMPILE_ERROR,
 				"Cannot use \"static\" when no class scope is active");
@@ -7614,6 +7624,9 @@ static zend_type zend_compile_typename_ex(
 					"Type contains both true and false, bool must be used instead");
 			}
 			ZEND_TYPE_FULL_MASK(type) |= ZEND_TYPE_PURE_MASK(single_type);
+			if (ZEND_TYPE_IS_LIST_TYPE(single_type)) {
+				ZEND_TYPE_FULL_MASK(type) |= _ZEND_TYPE_LIST_TYPE_BIT;
+			}
 			/* Clear MAY_BE_* type flags */
 			ZEND_TYPE_FULL_MASK(single_type) &= ~_ZEND_TYPE_MAY_BE_MASK;
 

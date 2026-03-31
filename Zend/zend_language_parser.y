@@ -872,6 +872,7 @@ type_expr_without_static:
 
 type_without_static:
 		T_ARRAY		{ $$ = zend_ast_create_ex(ZEND_AST_TYPE, IS_ARRAY); }
+	|	T_LIST		{ $$ = zend_ast_create_ex(ZEND_AST_TYPE, IS_ARRAY | ZEND_TYPE_LIST_HINT); }
 	|	T_CALLABLE	{ $$ = zend_ast_create_ex(ZEND_AST_TYPE, IS_CALLABLE); }
 	|	name		{ $$ = $1; }
 ;

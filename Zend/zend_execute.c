@@ -1244,10 +1244,17 @@ static zend_always_inline bool zend_verify_recv_arg_type(const zend_function *zf
 	ZEND_ASSERT(arg_num <= zf->common.num_args);
 	cur_arg_info = &zf->common.arg_info[arg_num-1];
 
-	if (ZEND_TYPE_IS_SET(cur_arg_info->type)
-			&& UNEXPECTED(!zend_check_type(&cur_arg_info->type, arg, false, false))) {
-		zend_verify_arg_error(zf, cur_arg_info, arg_num, arg);
-		return 0;
+	if (ZEND_TYPE_IS_SET(cur_arg_info->type)) {
+		if (UNEXPECTED(!zend_check_type(&cur_arg_info->type, arg, false, false))) {
+			zend_verify_arg_error(zf, cur_arg_info, arg_num, arg);
+			return 0;
+		}
+		if (UNEXPECTED(ZEND_TYPE_IS_LIST_TYPE(cur_arg_info->type)
+				&& Z_TYPE_P(arg) == IS_ARRAY
+				&& !zend_array_is_list(Z_ARRVAL_P(arg)))) {
+			zend_verify_list_arg_error(zf, arg_num);
+			return 0;
+		}
 	}
 
 	return 1;
@@ -1259,6 +1266,12 @@ static zend_always_inline bool zend_verify_variadic_arg_type(
 	ZEND_ASSERT(ZEND_TYPE_IS_SET(arg_info->type));
 	if (UNEXPECTED(!zend_check_type(&arg_info->type, arg, false, false))) {
 		zend_verify_arg_error(zf, arg_info, arg_num, arg);
+		return 0;
+	}
+	if (UNEXPECTED(ZEND_TYPE_IS_LIST_TYPE(arg_info->type)
+			&& Z_TYPE_P(arg) == IS_ARRAY
+			&& !zend_array_is_list(Z_ARRVAL_P(arg)))) {
+		zend_verify_list_arg_error(zf, arg_num);
 		return 0;
 	}
 
@@ -1432,6 +1445,36 @@ ZEND_API ZEND_COLD void zend_verify_return_error(const zend_function *zf, const 
 		fclass, fsep, fname, ZSTR_VAL(need_msg), given_msg);
 
 	zend_string_release(need_msg);
+}
+
+ZEND_COLD void zend_verify_list_return_error(const zend_function *zf)
+{
+	const char *fname = ZSTR_VAL(zf->common.function_name);
+	const char *fsep = "";
+	const char *fclass = "";
+
+	if (zf->common.scope) {
+		fsep = "::";
+		fclass = ZSTR_VAL(zf->common.scope->name);
+	}
+
+	zend_type_error(
+		"%s%s%s(): Return value must be of type list, non-list array returned",
+		fclass, fsep, fname);
+}
+
+ZEND_COLD void zend_verify_list_arg_error(const zend_function *zf, uint32_t arg_num)
+{
+	const zend_execute_data *ptr = EG(current_execute_data)->prev_execute_data;
+
+	if (ptr && ptr->func && ZEND_USER_CODE(ptr->func->common.type)) {
+		zend_argument_type_error(arg_num,
+			"must be of type list, non-list array given, called in %s on line %d",
+			ZSTR_VAL(ptr->func->op_array.filename), ptr->opline->lineno);
+	} else {
+		zend_argument_type_error(arg_num,
+			"must be of type list, non-list array given");
+	}
 }
 
 ZEND_API ZEND_COLD void zend_verify_never_error(const zend_function *zf)
